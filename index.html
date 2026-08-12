@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IoT Telemetry & Provisioning Simulator</title>
+
+  <!-- Modern Typography Stack -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- Main System Header -->
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="brand-logo">
+        <span class="logo-pulse"></span>
+        <span class="logo-symbol">❖</span>
+      </div>
+      <div class="brand-title">
+        <h1>IoT Provisioning Engine</h1>
+        <p class="brand-subtitle">State-Driven Architecture Simulator (HTML = State, CSS = Render, JS = Transition)</p>
+      </div>
+    </div>
+
+    <!-- Header Actions & Telemetry Summary -->
+    <div class="header-controls">
+      <!-- Status Legend -->
+      <div class="status-legend" aria-label="Status Legend">
+        <span class="legend-item" data-status="placed"><i class="dot"></i> Placed</span>
+        <span class="legend-item" data-status="provisioning"><i class="dot"></i> Provisioning</span>
+        <span class="legend-item" data-status="provisioned"><i class="dot"></i> Provisioned</span>
+        <span class="legend-item" data-status="error"><i class="dot"></i> Error</span>
+      </div>
+
+      <!-- Debug Error Toggle Switch -->
+      <div class="debug-control">
+        <label for="debug-toggle-btn" class="debug-label">Simulate Error Rate:</label>
+        <button id="debug-toggle-btn" class="toggle-switch" role="switch" aria-checked="false" data-force-error="false">
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+          <span class="switch-text" data-state="off">NORMAL (85% Pass)</span>
+          <span class="switch-text" data-state="on">FORCE ERROR (100% Fail)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Application Body Layout -->
+  <div id="app-container" class="app-viewport">
+
+    <!-- LEFT PANEL: Facility Floorplan Grid -->
+    <main class="viewport-primary">
+      <section class="facility-card">
+        <div class="card-header">
+          <div class="header-meta">
+            <h2>Facility Grid // Sector Alpha (Floor 01)</h2>
+            <span class="grid-badge">6 x 5 Spatial Matrix (30 Slots)</span>
+          </div>
+          <div class="stats-counter" aria-label="Device Statistics Summary">
+            <div class="stat-pill"><span class="stat-num" id="stat-placed-count">0</span> Active</div>
+            <div class="stat-pill stat-success"><span class="stat-num" id="stat-provisioned-count">0</span> Ready</div>
+            <div class="stat-pill stat-danger"><span class="stat-num" id="stat-error-count">0</span> Faults</div>
+          </div>
+        </div>
+
+        <div class="card-instructions">
+          <p>💡 <strong>Instructions:</strong> Click any cell to place a device. Click a placed device to inspect
+            details & trigger provisioning. Keyboard: Use <strong>Arrow Keys</strong> to navigate,
+            <strong>Enter/Space</strong> to place/select.
+          </p>
+        </div>
+
+        <!-- Spatial Grid Floorplan (6 Columns x 5 Rows = 30 Pre-rendered Slots) -->
+        <div id="floorplan" class="floorplan-grid" role="grid" aria-label="Facility Floor Plan Grid">
+
+          <!-- Row 1 -->
+          <div class="grid-slot" role="gridcell" tabindex="0" data-x="1" data-y="1" data-slot-id="dev-1-1"
+            data-status="unplaced" aria-label="Grid Slot X:1 Y:1 - Unplaced">
+            <span class="slot-coord">1,1</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="2" data-y="1" data-slot-id="dev-2-1"
+            data-status="unplaced" aria-label="Grid Slot X:2 Y:1 - Unplaced">
+            <span class="slot-coord">2,1</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="3" data-y="1" data-slot-id="dev-3-1"
+            data-status="unplaced" aria-label="Grid Slot X:3 Y:1 - Unplaced">
+            <span class="slot-coord">3,1</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="4" data-y="1" data-slot-id="dev-4-1"
+            data-status="unplaced" aria-label="Grid Slot X:4 Y:1 - Unplaced">
+            <span class="slot-coord">4,1</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="5" data-y="1" data-slot-id="dev-5-1"
+            data-status="unplaced" aria-label="Grid Slot X:5 Y:1 - Unplaced">
+            <span class="slot-coord">5,1</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="6" data-y="1" data-slot-id="dev-6-1"
+            data-status="unplaced" aria-label="Grid Slot X:6 Y:1 - Unplaced">
+            <span class="slot-coord">6,1</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+
+          <!-- Row 2 -->
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="1" data-y="2" data-slot-id="dev-1-2"
+            data-status="unplaced" aria-label="Grid Slot X:1 Y:2 - Unplaced">
+            <span class="slot-coord">1,2</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="2" data-y="2" data-slot-id="dev-2-2"
+            data-status="unplaced" aria-label="Grid Slot X:2 Y:2 - Unplaced">
+            <span class="slot-coord">2,2</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="3" data-y="2" data-slot-id="dev-3-2"
+            data-status="unplaced" aria-label="Grid Slot X:3 Y:2 - Unplaced">
+            <span class="slot-coord">3,2</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="4" data-y="2" data-slot-id="dev-4-2"
+            data-status="unplaced" aria-label="Grid Slot X:4 Y:2 - Unplaced">
+            <span class="slot-coord">4,2</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="5" data-y="2" data-slot-id="dev-5-2"
+            data-status="unplaced" aria-label="Grid Slot X:5 Y:2 - Unplaced">
+            <span class="slot-coord">5,2</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="6" data-y="2" data-slot-id="dev-6-2"
+            data-status="unplaced" aria-label="Grid Slot X:6 Y:2 - Unplaced">
+            <span class="slot-coord">6,2</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+
+          <!-- Row 3 -->
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="1" data-y="3" data-slot-id="dev-1-3"
+            data-status="unplaced" aria-label="Grid Slot X:1 Y:3 - Unplaced">
+            <span class="slot-coord">1,3</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="2" data-y="3" data-slot-id="dev-2-3"
+            data-status="unplaced" aria-label="Grid Slot X:2 Y:3 - Unplaced">
+            <span class="slot-coord">2,3</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="3" data-y="3" data-slot-id="dev-3-3"
+            data-status="unplaced" aria-label="Grid Slot X:3 Y:3 - Unplaced">
+            <span class="slot-coord">3,3</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="4" data-y="3" data-slot-id="dev-4-3"
+            data-status="unplaced" aria-label="Grid Slot X:4 Y:3 - Unplaced">
+            <span class="slot-coord">4,3</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="5" data-y="3" data-slot-id="dev-5-3"
+            data-status="unplaced" aria-label="Grid Slot X:5 Y:3 - Unplaced">
+            <span class="slot-coord">5,3</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="6" data-y="3" data-slot-id="dev-6-3"
+            data-status="unplaced" aria-label="Grid Slot X:6 Y:3 - Unplaced">
+            <span class="slot-coord">6,3</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+
+          <!-- Row 4 -->
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="1" data-y="4" data-slot-id="dev-1-4"
+            data-status="unplaced" aria-label="Grid Slot X:1 Y:4 - Unplaced">
+            <span class="slot-coord">1,4</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="2" data-y="4" data-slot-id="dev-2-4"
+            data-status="unplaced" aria-label="Grid Slot X:2 Y:4 - Unplaced">
+            <span class="slot-coord">2,4</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="3" data-y="4" data-slot-id="dev-3-4"
+            data-status="unplaced" aria-label="Grid Slot X:3 Y:4 - Unplaced">
+            <span class="slot-coord">3,4</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="4" data-y="4" data-slot-id="dev-4-4"
+            data-status="unplaced" aria-label="Grid Slot X:4 Y:4 - Unplaced">
+            <span class="slot-coord">4,4</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="5" data-y="4" data-slot-id="dev-5-4"
+            data-status="unplaced" aria-label="Grid Slot X:5 Y:4 - Unplaced">
+            <span class="slot-coord">5,4</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="6" data-y="4" data-slot-id="dev-6-4"
+            data-status="unplaced" aria-label="Grid Slot X:6 Y:4 - Unplaced">
+            <span class="slot-coord">6,4</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+
+          <!-- Row 5 -->
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="1" data-y="5" data-slot-id="dev-1-5"
+            data-status="unplaced" aria-label="Grid Slot X:1 Y:5 - Unplaced">
+            <span class="slot-coord">1,5</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="2" data-y="5" data-slot-id="dev-2-5"
+            data-status="unplaced" aria-label="Grid Slot X:2 Y:5 - Unplaced">
+            <span class="slot-coord">2,5</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="3" data-y="5" data-slot-id="dev-3-5"
+            data-status="unplaced" aria-label="Grid Slot X:3 Y:5 - Unplaced">
+            <span class="slot-coord">3,5</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="4" data-y="5" data-slot-id="dev-4-5"
+            data-status="unplaced" aria-label="Grid Slot X:4 Y:5 - Unplaced">
+            <span class="slot-coord">4,5</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="5" data-y="5" data-slot-id="dev-5-5"
+            data-status="unplaced" aria-label="Grid Slot X:5 Y:5 - Unplaced">
+            <span class="slot-coord">5,5</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+          <div class="grid-slot" role="gridcell" tabindex="-1" data-x="6" data-y="5" data-slot-id="dev-6-5"
+            data-status="unplaced" aria-label="Grid Slot X:6 Y:5 - Unplaced">
+            <span class="slot-coord">6,5</span>
+            <div class="marker-container"><span class="marker-icon"></span><span class="marker-id-text"></span><span
+                class="pulse-ring"></span></div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <!-- RIGHT SIDEBAR: Device List & Detail Inspector -->
+    <aside class="viewport-sidebar">
+
+      <!-- Device List Section -->
+      <section class="sidebar-card list-card">
+        <div class="card-header">
+          <h2>Active Devices</h2>
+          <span class="counter-badge">Placed Hardware</span>
+        </div>
+
+        <div id="device-list" class="device-list" role="listbox" aria-label="Placed Devices List">
+
+          <!-- Pre-rendered DOM Items for all 30 potential slots -->
+          <!-- CSS renders only items where data-status != 'unplaced' -->
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-1-1" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(1,1)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-2-1" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(2,1)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-3-1" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(3,1)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-4-1" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(4,1)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-5-1" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(5,1)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-6-1" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(6,1)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-1-2" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(1,2)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-2-2" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(2,2)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-3-2" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(3,2)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-4-2" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(4,2)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-5-2" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(5,2)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-6-2" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(6,2)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-1-3" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(1,3)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-2-3" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(2,3)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-3-3" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(3,3)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-4-3" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(4,3)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-5-3" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(5,3)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-6-3" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(6,3)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-1-4" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(1,4)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-2-4" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(2,4)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-3-4" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(3,4)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-4-4" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(4,4)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-5-4" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(5,4)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-6-4" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(6,4)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-1-5" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(1,5)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-2-5" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(2,5)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-3-5" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(3,5)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-4-5" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(4,5)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-5-5" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(5,5)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="device-list-item" role="option" tabindex="-1" data-slot-id="dev-6-5" data-status="unplaced"
+            aria-selected="false">
+            <div class="item-icon-box"><span class="item-icon"></span></div>
+            <div class="item-details">
+              <div class="item-title"><span data-bind="item-id">—</span> <span class="item-coords"
+                  data-bind="item-coords">(6,5)</span></div>
+              <div class="item-subtitle" data-bind="item-type">—</div>
+            </div>
+            <div class="item-status-pill" data-bind="item-status">UNPLACED</div>
+          </div>
+
+          <div class="empty-list-placeholder">
+            <span class="placeholder-icon">📡</span>
+            <p>No active devices placed on floorplan grid.</p>
+            <small>Click any floorplan slot to place a device.</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- Device Detail Inspector Panel -->
+      <section id="detail-panel" class="sidebar-card detail-card" hidden data-active-device="" data-status="unplaced">
+        <div class="card-header">
+          <div class="panel-heading">
+            <h2>Device Telemetry</h2>
+            <span id="detail-status-badge" class="panel-status-badge">UNPLACED</span>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <dl class="meta-grid">
+            <div class="meta-item">
+              <dt>Device ID</dt>
+              <dd id="detail-device-id">—</dd>
+            </div>
+            <div class="meta-item">
+              <dt>Type</dt>
+              <dd id="detail-device-type">—</dd>
+            </div>
+            <div class="meta-item">
+              <dt>Coordinates</dt>
+              <dd id="detail-coordinates">—</dd>
+            </div>
+            <div class="meta-item">
+              <dt>Placed Time</dt>
+              <dd id="detail-timestamp">—</dd>
+            </div>
+            <div class="meta-item full-width">
+              <dt>State</dt>
+              <dd id="detail-status">—</dd>
+            </div>
+          </dl>
+
+          <!-- Dynamic Status Message & Progress Indicator -->
+          <div class="provisioning-log-box">
+            <div class="log-header">
+              <span class="log-indicator"></span>
+              <span class="log-title">Provisioning Diagnostics</span>
+            </div>
+            <p id="detail-log-message" class="log-content">Select or place a device to begin provisioning.</p>
+          </div>
+        </div>
+
+        <!-- Panel Action Controls -->
+        <div class="panel-actions">
+          <button id="provision-btn" class="btn btn-primary">
+            <span class="btn-spinner"></span>
+            <span class="btn-label">Provision Device</span>
+          </button>
+
+          <button id="remove-btn" class="btn btn-danger">
+            <span class="btn-label">Decommission</span>
+          </button>
+        </div>
+      </section>
+
+    </aside>
+  </div>
+
+  <!-- Accessible Screen Reader Live Updates Region -->
+  <div id="aria-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Entry Point JavaScript ES Module -->
+  <script type="module" src="js/main.js"></script>
+</body>
+
+</html>
